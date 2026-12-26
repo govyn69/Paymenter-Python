@@ -1,0 +1,64 @@
+{% extends "customer/layout.html" %}
+
+{% block customer_content %}
+<div class="page-header">
+    <h1>Invoice {{ invoice.invoice_number }}</h1>
+    <p class="subtitle">{{ invoice.status|title }} - ${{ "%.2f"|format(invoice.total) }}</p>
+    <a href="/client/invoices" class="btn btn-outline">Back to Invoices</a>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2>Invoice Details</h2></div>
+    <table class="table">
+        <thead>
+            <tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            {% for item in invoice.items %}
+            <tr>
+                <td>{{ item.description }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ "%.2f"|format(item.unit_price) }}</td>
+                <td>${{ "%.2f"|format(item.total) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-state">No items.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" style="text-align:right;"><strong>Subtotal</strong></td>
+                <td>${{ "%.2f"|format(invoice.subtotal) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align:right;"><strong>Tax</strong></td>
+                <td>${{ "%.2f"|format(invoice.tax) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align:right;"><strong>Total</strong></td>
+                <td><strong>${{ "%.2f"|format(invoice.total) }}</strong></td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align:right;"><strong>Amount Paid</strong></td>
+                <td>${{ "%.2f"|format(invoice.amount_paid) }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align:right;"><strong>Balance</strong></td>
+                <td><strong>${{ "%.2f"|format(invoice.total - invoice.amount_paid) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+{% if invoice.status == 'unpaid' and customer and customer.credit_balance >= (invoice.total - invoice.amount_paid) %}
+<div class="card" style="margin-top: 1rem;">
+    <div class="card-header"><h2>Pay Invoice</h2></div>
+    <p>You have sufficient credit balance (${{ "%.2f"|format(customer.credit_balance) }}) to pay this invoice.</p>
+    <form method="POST" action="/client/invoices/{{ invoice.id }}/pay">
+        <button type="submit" class="btn btn-success">Pay with Credit Balance</button>
+    </form>
+</div>
+{% elif invoice.status == 'paid' %}
+<div class="alert alert-success" style="margin-top: 1rem;">This invoice has been paid in full.</div>
+{% endif %}
+{% endblock %}

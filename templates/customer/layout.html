@@ -1,0 +1,47 @@
+{% extends "shared/base.html" %}
+
+{% block title %}Dashboard - {{ settings.APP_NAME }}{% endblock %}
+
+{% block body_class %}customer-layout{% endblock %}
+
+{% block content %}
+<nav class="customer-nav">
+    <div class="nav-brand">
+        <a href="/customer/dashboard">{{ settings.APP_NAME }}</a>
+    </div>
+    <div class="nav-menu">
+        <a href="/customer/dashboard" class="{% if request.url.path == '/customer/dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="/client/services" class="{% if '/client/services' in request.url.path %}active{% endif %}">Services</a>
+        <a href="/client/invoices" class="{% if '/client/invoices' in request.url.path %}active{% endif %}">Invoices</a>
+        <a href="/client/orders" class="{% if '/client/orders' in request.url.path %}active{% endif %}">Orders</a>
+        <a href="/client/support" class="{% if '/client/support' in request.url.path %}active{% endif %}">Support</a>
+        <a href="/client/profile" class="{% if '/client/profile' in request.url.path %}active{% endif %}">Profile</a>
+        <a href="/auth/logout" class="nav-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="customer-container">
+    <div class="customer-sidebar">
+        <div class="customer-profile">
+            <div class="customer-avatar">{{ user.name[0] }}</div>
+            <div class="customer-info">
+                <div class="customer-name">{{ user.name }}</div>
+                <div class="customer-email">{{ user.email }}</div>
+            </div>
+        </div>
+        <ul class="customer-nav-list">
+            <li><a href="/customer/dashboard" class="{% if request.url.path == '/customer/dashboard' %}active{% endif %}"><span>📊</span> Dashboard</a></li>
+            <li><a href="/client/services" class="{% if '/client/services' in request.url.path %}active{% endif %}"><span>⚙️</span> My Services</a></li>
+            <li><a href="/client/invoices" class="{% if '/client/invoices' in request.url.path %}active{% endif %}"><span>🧾</span> Invoices</a></li>
+            <li><a href="/client/orders" class="{% if '/client/orders' in request.url.path %}active{% endif %}"><span>🛒</span> Orders</a></li>
+            <li><a href="/client/support" class="{% if '/client/support' in request.url.path %}active{% endif %}"><span>🎫</span> Support Tickets</a></li>
+            <li><a href="/client/profile" class="{% if '/client/profile' in request.url.path %}active{% endif %}"><span>👤</span> Profile</a></li>
+            <li><a href="/auth/logout" class="text-danger"><span>🚪</span> Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="customer-main">
+        {% block customer_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

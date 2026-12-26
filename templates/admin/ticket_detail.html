@@ -1,0 +1,30 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Ticket {{ ticket.ticket_number }}</h1>
+    <p class="subtitle">{{ ticket.subject }}</p>
+    <a href="/admin/tickets" class="btn btn-outline">Back to Tickets</a>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2>Conversation</h2></div>
+    {% for reply in ticket.replies %}
+    <div style="padding: 1rem; border-bottom: 1px solid var(--border); {{ 'background: var(--light);' if reply.is_internal else '' }}">
+        <strong>{{ 'Admin' if reply.user_id else 'Customer' }}</strong> - {{ reply.created_at }}
+        <p style="margin-top: 0.5rem;">{{ reply.message }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <div class="card-header"><h2>Reply</h2></div>
+    <form method="POST" action="/admin/tickets/{{ ticket.id }}/reply">
+        <div class="form-group">
+            <label>Message</label>
+            <textarea name="message" class="form-control" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Reply</button>
+    </form>
+</div>
+{% endblock %}

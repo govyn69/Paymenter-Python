@@ -1,0 +1,45 @@
+{% extends "customer/layout.html" %}
+
+{% block customer_content %}
+<div class="page-header">
+    <h1>My Invoices</h1>
+    <p class="subtitle">View and pay your invoices</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Invoice #</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Due Date</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inv in invoices %}
+        <tr>
+            <td><a href="/client/invoices/{{ inv.id }}">{{ inv.invoice_number }}</a></td>
+            <td><span class="status-badge status-{{ inv.status }}">{{ inv.status }}</span></td>
+            <td>${{ "%.2f"|format(inv.total) }}</td>
+            <td>${{ "%.2f"|format(inv.amount_paid) }}</td>
+            <td>{{ inv.due_date or '-' }}</td>
+            <td>
+                {% if inv.status == 'unpaid' and customer and customer.credit_balance >= (inv.total - inv.amount_paid) %}
+                <form method="POST" action="/client/invoices/{{ inv.id }}/pay" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">Pay with Credit</button>
+                </form>
+                {% elif inv.status == 'paid' %}
+                <span class="badge badge-primary">Paid</span>
+                {% else %}
+                <span class="text-danger">Unable</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No invoices found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

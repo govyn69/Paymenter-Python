@@ -1,0 +1,31 @@
+{% extends "customer/layout.html" %}
+
+{% block customer_content %}
+<div class="page-header">
+    <h1>My Services</h1>
+    <p class="subtitle">Your active and inactive services</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Service Name</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th>Next Due</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for svc in services %}
+        <tr>
+            <td>{{ svc.service_name }}</td>
+            <td>{{ svc.product.name if svc.product else 'N/A' }}</td>
+            <td><span class="status-badge status-{{ svc.status }}">{{ svc.status }}</span></td>
+            <td>{{ svc.next_due_date or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">No services found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

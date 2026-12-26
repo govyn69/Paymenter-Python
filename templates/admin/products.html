@@ -1,0 +1,44 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Products</h1>
+    <p class="subtitle">Manage products and pricing</p>
+    <a href="/admin/products/create" class="btn btn-primary">Add Product</a>
+    <a href="/admin/categories" class="btn btn-outline">Categories</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Recurring</th>
+            <th>Active</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category.name if product.category else '-' }}</td>
+            <td><span class="badge badge-{{ 'primary' if product.is_recurring else 'secondary' }}">{{ 'Yes' if product.is_recurring else 'No' }}</span></td>
+            <td><span class="badge badge-{{ 'primary' if product.is_active else 'secondary' }}">{{ 'Yes' if product.is_active else 'No' }}</span></td>
+            <td>
+                <a href="#" class="btn btn-sm btn-outline">Pricing</a>
+                <form method="POST" action="/admin/products/{{ product.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete this product?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-state">No products found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

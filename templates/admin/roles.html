@@ -1,0 +1,44 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Roles & Permissions</h1>
+    <p class="subtitle">Manage admin roles and permissions</p>
+    <form method="POST" action="/admin/roles/create" class="card" style="padding:1rem; max-width: 400px; margin-bottom: 1rem;">
+        <div class="form-group"><label>Role Name</label><input type="text" name="name" class="form-control" required></div>
+        <div class="form-group"><label>Slug</label><input type="text" name="slug" class="form-control" required></div>
+        <div class="form-group"><label>Description</label><input type="text" name="description" class="form-control"></div>
+        <div class="form-group"><label><input type="checkbox" name="is_admin" value="on"> Administrator Role</label></div>
+        <button type="submit" class="btn btn-primary">Create Role</button>
+    </form>
+</div>
+
+<table class="table">
+    <thead>
+        <tr><th>Name</th><th>Slug</th><th>Admin</th><th>Permissions</th></tr>
+    </thead>
+    <tbody>
+        {% for role in roles %}
+        <tr>
+            <td>{{ role.name }}</td>
+            <td>{{ role.slug }}</td>
+            <td><span class="badge badge-{{ 'primary' if role.is_admin else 'secondary' }}">{{ 'Yes' if role.is_admin else 'No' }}</span></td>
+            <td>{{ role.permissions|length }} permissions</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">No roles found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="card" style="margin-top: 1rem;">
+    <div class="card-header"><h2>Available Permissions</h2></div>
+    <ul>
+        {% for perm in permissions %}
+        <li>{{ perm.name }} (<code>{{ perm.slug }}</code>)</li>
+        {% else %}
+        <li class="empty-state">No permissions defined.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

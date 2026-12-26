@@ -1,0 +1,41 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Invoices</h1>
+    <p class="subtitle">Manage customer invoices</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Invoice #</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inv in invoices %}
+        <tr>
+            <td>{{ inv.invoice_number }}</td>
+            <td>{{ inv.customer.user.name if inv.customer and inv.customer.user else 'N/A' }}</td>
+            <td><span class="status-badge status-{{ inv.status }}">{{ inv.status }}</span></td>
+            <td>${{ "%.2f"|format(inv.total) }}</td>
+            <td>${{ "%.2f"|format(inv.amount_paid) }}</td>
+            <td>{{ inv.created_at }}</td>
+            <td>
+                <form method="POST" action="/admin/invoices/{{ inv.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete this invoice?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No invoices found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

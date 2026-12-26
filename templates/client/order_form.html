@@ -1,0 +1,60 @@
+{% extends "customer/layout.html" %}
+
+{% block customer_content %}
+<div class="page-header">
+    <h1>New Order</h1>
+    <p class="subtitle">Purchase a product or service</p>
+    <a href="/client/orders" class="btn btn-outline">Back to Orders</a>
+</div>
+
+<form method="POST" action="/client/orders/create" class="card" style="padding: 1.5rem; max-width: 500px;">
+    <div class="form-group">
+        <label>Product</label>
+        <select name="product_id" class="form-control" required onchange="updatePricing(this)">
+            {% for product in products %}
+            <option value="{{ product.id }}" data-recurring="{{ product.is_recurring }}">{{ product.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group" id="pricing_group">
+        <label>Pricing Plan</label>
+        <select name="pricing_id" class="form-control">
+            {% for product in products %}
+            {% for pricing in product.pricing %}
+            <option value="{{ pricing.id }}" data-price="{{ pricing.price }}" data-currency="{{ pricing.currency }}" data-product="{{ product.id }}">
+                {{ pricing.name }} - ${{ "%.2f"|format(pricing.price) }} {{ pricing.currency }} ({{ pricing.billing_cycle }})
+            </option>
+            {% endfor %}
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" name="quantity" value="1" min="1" class="form-control">
+    </div>
+    <div id="total_display" style="margin-top: 1rem; font-size: 1.1rem; font-weight: 600;">Total: $0.00 USD</div>
+    <button type="submit" class="btn btn-primary" style="margin-top: 1rem; width: 100%;">Place Order</button>
+</form>
+
+<script>
+function updatePricing(select) {
+    const productId = select.value;
+    const pricingSelect = document.querySelector('select[name="pricing_id"]');
+    const totalDisplay = document.getElementById('total_display');
+    pricingSelect.innerHTML = '';
+    let found = false;
+    // re-render would need server; keep simple
+    const qty = document.querySelector('input[name="quantity"]').value || 1;
+    const opt = pricingSelect.options[pricingSelect.selectedIndex];
+    if (opt) {
+        const price = parseFloat(opt.getAttribute('data-price') || 0);
+        const total = price * qty;
+        totalDisplay.textContent = 'Total: $' + total.toFixed(2) + ' ' + opt.getAttribute('data-currency');
+        found = true;
+    }
+    if (!found) totalDisplay.textContent = 'Total: $0.00';
+}
+document.querySelector('input[name="quantity"]').addEventListener('input', updatePricing);
+updatePricing(document.querySelector('select[name="product_id"]'));
+</script>
+{% endblock %}

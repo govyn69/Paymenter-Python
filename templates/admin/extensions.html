@@ -1,0 +1,61 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Extensions</h1>
+    <p class="subtitle">Python extension management</p>
+    <div style="font-size: 0.85rem; color: var(--danger); margin-top: 0.5rem;">
+        ⚠ Extensions run with application-level privileges. Only install trusted extensions.
+    </div>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>ID</th>
+            <th>Version</th>
+            <th>Author</th>
+            <th>Description</th>
+            <th>Installed</th>
+            <th>Enabled</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ext in extensions %}
+        <tr>
+            <td>{{ ext.name }}</td>
+            <td><code>{{ ext.id }}</code></td>
+            <td>{{ ext.version }}</td>
+            <td>{{ ext.author or '-' }}</td>
+            <td>{{ ext.description or '-' }}</td>
+            <td><span class="badge badge-{{ 'primary' if ext.is_installed else 'secondary' }}">{{ 'Yes' if ext.is_installed else 'No' }}</span></td>
+            <td><span class="badge badge-{{ 'primary' if ext.is_enabled else 'secondary' }}">{{ 'Yes' if ext.is_enabled else 'No' }}</span></td>
+            <td>
+                {% if not ext.is_installed %}
+                <form method="POST" action="/admin/extensions/{{ ext.id }}/install" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-primary">Install</button>
+                </form>
+                {% else %}
+                {% if ext.is_enabled %}
+                <form method="POST" action="/admin/extensions/{{ ext.id }}/disable" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-warning">Disable</button>
+                </form>
+                {% else %}
+                <form method="POST" action="/admin/extensions/{{ ext.id }}/enable" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success">Enable</button>
+                </form>
+                {% endif %}
+                <form method="POST" action="/admin/extensions/{{ ext.id }}/uninstall" style="display:inline;" onsubmit="return confirm('Uninstall this extension?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Uninstall</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state">No extensions found. Place extension.py files in the extensions/ directory.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

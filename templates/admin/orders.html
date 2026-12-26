@@ -1,0 +1,39 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Orders</h1>
+    <p class="subtitle">Manage customer orders</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.order_number }}</td>
+            <td>{{ order.customer.user.name if order.customer and order.customer.user else 'N/A' }}</td>
+            <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+            <td>${{ "%.2f"|format(order.total) }}</td>
+            <td>{{ order.created_at }}</td>
+            <td>
+                <form method="POST" action="/admin/orders/{{ order.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete this order?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No orders found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

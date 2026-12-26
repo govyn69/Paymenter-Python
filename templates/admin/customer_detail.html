@@ -1,0 +1,78 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Customer Details</h1>
+    <p class="subtitle">{{ customer.user.name if customer.user else 'N/A' }}</p>
+    <a href="/admin/customers" class="btn btn-outline">Back to Customers</a>
+</div>
+
+<div class="form-row">
+    <div class="stat-card">
+        <div class="stat-value">{{ customer.user.email if customer.user else 'N/A' }}</div>
+        <div class="stat-label">Email</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${{ "%.2f"|format(customer.credit_balance) }}</div>
+        <div class="stat-label">Credit Balance</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ customer.invoices|length }}</div>
+        <div class="stat-label">Invoices</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ customer.services|length }}</div>
+        <div class="stat-label">Services</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ customer.tickets|length }}</div>
+        <div class="stat-label">Support Tickets</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Recent Invoices</h2>
+    </div>
+    <table class="table">
+        <thead>
+            <tr><th>Invoice #</th><th>Status</th><th>Total</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+            {% for inv in customer.invoices[:5] %}
+            <tr>
+                <td>{{ inv.invoice_number }}</td>
+                <td><span class="status-badge status-{{ inv.status }}">{{ inv.status }}</span></td>
+                <td>${{ "%.2f"|format(inv.total) }}</td>
+                <td>{{ inv.created_at }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-state">No invoices.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <div class="card-header">
+        <h2>Services</h2>
+    </div>
+    <table class="table">
+        <thead>
+            <tr><th>Service</th><th>Product</th><th>Status</th><th>Next Due</th></tr>
+        </thead>
+        <tbody>
+            {% for svc in customer.services %}
+            <tr>
+                <td>{{ svc.service_name }}</td>
+                <td>{{ svc.product.name if svc.product else 'N/A' }}</td>
+                <td><span class="status-badge status-{{ svc.status }}">{{ svc.status }}</span></td>
+                <td>{{ svc.next_due_date or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-state">No services.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

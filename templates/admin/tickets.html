@@ -1,0 +1,35 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Support Tickets</h1>
+    <p class="subtitle">Customer support requests</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Ticket #</th>
+            <th>Customer</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.ticket_number }}</td>
+            <td>{{ ticket.customer.user.name if ticket.customer and ticket.customer.user else 'N/A' }}</td>
+            <td><a href="/admin/tickets/{{ ticket.id }}">{{ ticket.subject }}</a></td>
+            <td><span class="status-badge status-{{ ticket.status }}">{{ ticket.status }}</span></td>
+            <td>{{ ticket.priority }}</td>
+            <td>{{ ticket.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No tickets found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

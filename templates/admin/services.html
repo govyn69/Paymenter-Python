@@ -1,0 +1,39 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Services</h1>
+    <p class="subtitle">Manage customer services</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Service Name</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Status</th>
+            <th>Next Due</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for svc in services %}
+        <tr>
+            <td>{{ svc.service_name }}</td>
+            <td>{{ svc.customer.user.name if svc.customer and svc.customer.user else 'N/A' }}</td>
+            <td>{{ svc.product.name if svc.product else 'N/A' }}</td>
+            <td><span class="status-badge status-{{ svc.status }}">{{ svc.status }}</span></td>
+            <td>{{ svc.next_due_date or '-' }}</td>
+            <td>
+                <form method="POST" action="/admin/services/{{ svc.id }}/delete" style="display:inline;" onsubmit="return confirm('Delete this service?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No services found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

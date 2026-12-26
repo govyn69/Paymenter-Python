@@ -1,0 +1,35 @@
+{% extends "admin/layout.html" %}
+
+{% block admin_content %}
+<div class="page-header">
+    <h1>Transactions</h1>
+    <p class="subtitle">Payment and refund history</p>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Gateway</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for tx in transactions %}
+        <tr>
+            <td>{{ tx.customer.user.name if tx.customer and tx.customer.user else 'N/A' }}</td>
+            <td>{{ tx.type }}</td>
+            <td>${{ "%.2f"|format(tx.amount) }}</td>
+            <td><span class="status-badge status-{{ tx.status }}">{{ tx.status }}</span></td>
+            <td>{{ tx.gateway or '-' }}</td>
+            <td>{{ tx.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No transactions found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
